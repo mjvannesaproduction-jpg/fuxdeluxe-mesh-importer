@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#070707">
+<title>FUXDELUXE MESH IMPORTER</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070707;--panel:rgba(255,255,255,.055);--white:#fff;--muted:#999;--line:rgba(255,255,255,.13);--soft:rgba(255,255,255,.04);--radius:22px}
+*{box-sizing:border-box;margin:0;padding:0;font-family:"Montserrat",Arial,sans-serif}
+body{min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#292929 0%,transparent 54%),#070707;color:var(--white);overflow-x:hidden}
+button,input{font:inherit}button{cursor:pointer}
+#stars{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.star{position:absolute;width:2px;height:2px;background:#fff;border-radius:50%;opacity:.7;box-shadow:0 0 8px #fff;animation:falling linear infinite}
+@keyframes falling{from{transform:translateY(-30px) translateX(0);opacity:0}15%{opacity:.8}to{transform:translateY(110vh) translateX(80px);opacity:0}}
+.app{position:relative;z-index:1;width:min(1050px,calc(100% - 32px));margin:auto;padding:35px 0 45px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:42px}
+.brand{font-size:23px;font-weight:800;letter-spacing:1.2px}
+.brand small{display:block;margin-top:8px;color:var(--muted);font-size:9px;font-weight:500;letter-spacing:2px}
+.version{color:#aaa;border:1px solid var(--line);background:var(--soft);padding:9px 13px;border-radius:30px;font-size:9px;letter-spacing:1px;white-space:nowrap}
+.panel{background:linear-gradient(145deg,rgba(255,255,255,.085),rgba(255,255,255,.025));border:1px solid var(--line);border-radius:var(--radius);box-shadow:inset 0 1px rgba(255,255,255,.07);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+.hero{text-align:center;margin:0 auto 28px;max-width:680px}
+.eyebrow{color:#aaa;font-size:10px;letter-spacing:2.4px;margin-bottom:15px}
+h1{font-size:clamp(27px,5vw,43px);font-weight:700;line-height:1.2;letter-spacing:1px}
+.subtitle{color:var(--muted);font-size:12px;line-height:1.8;margin:13px auto 0;max-width:550px}
+.main-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;align-items:start}
+.section{padding:25px}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:19px}
+.section-head h2{font-size:14px;font-weight:600;letter-spacing:.5px}
+.tag{font-size:9px;color:#bbb;border:1px solid var(--line);padding:7px 10px;border-radius:30px;letter-spacing:1px}
+.dropzone{min-height:245px;border:1px dashed rgba(255,255,255,.28);border-radius:17px;background:rgba(0,0,0,.2);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:25px;transition:.25s;cursor:pointer}
+.dropzone:hover,.dropzone.dragover{border-color:#fff;background:rgba(255,255,255,.055)}
+.upload-icon{width:54px;height:54px;border:1px solid var(--line);border-radius:17px;display:grid;place-items:center;margin-bottom:17px;background:rgba(255,255,255,.045)}
+.upload-icon svg{width:25px;height:25px;stroke:#fff;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.drop-title{font-size:13px;font-weight:600}
+.drop-hint{font-size:10px;color:var(--muted);line-height:1.7;margin-top:9px}
+.file-meta{display:none;width:100%;margin-top:17px;padding:12px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.035);text-align:left}
+.file-meta.show{display:block}
+.file-name{font-size:11px;font-weight:600;overflow-wrap:anywhere}
+.file-size{font-size:10px;color:var(--muted);margin-top:5px}
+.file-input{display:none}
+.btn{border:1px solid var(--line);border-radius:12px;min-height:45px;padding:0 17px;color:#fff;background:rgba(255,255,255,.07);transition:.22s;font-size:10px;font-weight:700;letter-spacing:.7px}
+.btn:hover{background:rgba(255,255,255,.15);transform:translateY(-1px)}
+.btn.primary{color:#080808;background:#fff;border-color:#fff}
+.btn.primary:hover{background:#ddd}
+.btn.full{width:100%;margin-top:16px}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.note{font-size:10px;color:#888;line-height:1.7;margin-top:13px}
+.field{margin-top:17px}
+.field label{display:block;color:#bbb;font-size:9px;margin-bottom:9px;letter-spacing:1.2px;font-weight:600}
+.field input{width:100%;height:47px;padding:0 14px;color:#fff;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:12px;outline:none;font-size:12px;letter-spacing:1px}
+.field input:focus{border-color:rgba(255,255,255,.6)}
+.field input::placeholder{color:#666}
+.track-card{margin-top:18px;padding:18px;border:1px solid var(--line);border-radius:15px;background:rgba(0,0,0,.22)}
+.track-label{font-size:9px;color:#999;letter-spacing:1.5px}
+.track-code{font-size:clamp(22px,4vw,29px);font-weight:800;letter-spacing:3px;margin-top:8px;overflow-wrap:anywhere}
+.track-status{font-size:10px;color:#ccc;margin-top:9px;display:flex;align-items:center;gap:8px}
+.dot{width:7px;height:7px;background:#d6b66b;border-radius:50%;box-shadow:0 0 8px #d6b66b}
+.copy-btn{margin-top:13px;background:transparent;border:1px solid var(--line);border-radius:9px;color:#fff;padding:8px 11px;font-size:9px;font-weight:700;letter-spacing:1px}
+.message{display:none;margin-top:14px;padding:12px;border-radius:11px;font-size:10px;line-height:1.6}
+.message.show{display:block}
+.message.error{color:#ffb5b5;background:rgba(255,70,70,.08);border:1px solid rgba(255,70,70,.2)}
+.message.success{color:#d9ffd9;background:rgba(80,255,130,.07);border:1px solid rgba(80,255,130,.2)}
+.message.info{color:#ddd;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
+.step{padding:15px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.025)}
+.step-no{font-size:9px;color:#888;letter-spacing:1px}
+.step strong{display:block;font-size:10px;margin-top:8px}
+.step p{font-size:9px;color:#888;line-height:1.6;margin-top:6px}
+.footer{text-align:center;color:#666;font-size:9px;letter-spacing:1.4px;margin-top:35px}
+.spinner{width:14px;height:14px;border:2px solid rgba(0,0,0,.25);border-top-color:#111;border-radius:50%;display:inline-block;animation:spin .7s linear infinite;vertical-align:middle;margin-right:8px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:760px){.main-grid{grid-template-columns:1fr}.top{margin-bottom:32px}.section{padding:20px}.steps{grid-template-columns:1fr}.step{display:flex;gap:13px;align-items:flex-start}.step strong{margin-top:0}.step p{margin-top:5px}.step-copy{flex:1}}
+@media(max-width:480px){.app{width:calc(100% - 22px);padding-top:23px}.brand{font-size:18px}.brand small{font-size:8px;letter-spacing:1.4px}.version{font-size:8px;padding:8px 10px}.hero{margin-bottom:22px}.subtitle{font-size:11px}.section{padding:16px}.dropzone{min-height:220px;padding:18px}}
+</style>
+</head>
+<body>
+<div id="stars" aria-hidden="true"></div>
+<main class="app">
+  <header class="top">
+    <div class="brand">FUXDELUXE<small>MESH IMPORTER PORTAL</small></div>
+    <div class="version">VERSION 1.0.0</div>
+  </header>
+
+  <section class="hero">
+    <div class="eyebrow">MESH UPLOAD &amp; TRACKING SYSTEM</div>
+    <h1>FUXDELUXE MESH IMPORTER</h1>
+    <p class="subtitle">REGISTER YOUR MESH UPLOAD REQUEST AND RECEIVE A UNIQUE TRACKING CODE. KEEP YOUR CODE TO CHECK YOUR REQUEST LATER.</p>
+  </section>
+
+  <section class="main-grid">
+    <div class="panel section">
+      <div class="section-head"><h2>UPLOAD YOUR MESH</h2><span class="tag">.GLB FILE</span></div>
+      <input class="file-input" id="meshFile" type="file" accept=".glb,model/gltf-binary">
+      <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Choose a GLB mesh file">
+        <div class="upload-icon">
+          <svg viewBox="0 0 24 24"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M4 15.5v3A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5v-3"/></svg>
+        </div>
+        <div class="drop-title">SELECT YOUR MESH FILE</div>
+        <p class="drop-hint">CLICK TO BROWSE OR DRAG YOUR FILE HERE<br>SUPPORTED FORMAT: GLB</p>
+        <div class="file-meta" id="fileMeta">
+          <div class="file-name" id="fileName"></div>
+          <div class="file-size" id="fileSize"></div>
+        </div>
+      </div>
+      <button class="btn primary full" id="createBtn" disabled>GENERATE TRACKING CODE</button>
+      <div class="message" id="uploadMessage" role="status"></div>
+      <p class="note">CURRENT CONNECTION: YOUR CLOUDFLARE WORKER CREATES THE TRACKING REQUEST. ACTUAL FILE TRANSFER WILL BE ENABLED AFTER THE FILE-UPLOAD API ROUTE IS ADDED.</p>
+    </div>
+
+    <div class="panel section">
+      <div class="section-head"><h2>TRACK YOUR UPLOAD</h2><span class="tag">TRACKING</span></div>
+      <p class="note" style="margin-top:0">ALREADY HAVE A TRACKING CODE? ENTER IT BELOW TO VIEW ITS CURRENT STATUS.</p>
+      <div class="field">
+        <label for="trackingInput">TRACKING CODE</label>
+        <input id="trackingInput" type="text" maxlength="32" placeholder="ENTER YOUR TRACKING CODE" autocomplete="off">
+      </div>
+      <button class="btn full" id="trackBtn">CHECK STATUS</button>
+      <div class="message" id="trackMessage" role="status"></div>
+      <div class="track-card" id="latestCard" hidden>
+        <div class="track-label">YOUR GENERATED TRACKING CODE</div>
+        <div class="track-code" id="latestCode">—</div>
+        <div class="track-status"><span class="dot"></span><span id="latestStatus">WAITING</span></div>
+        <button class="copy-btn" id="copyBtn">COPY TRACKING CODE</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="steps" aria-label="How it works">
+    <div class="step"><div class="step-no">01</div><div class="step-copy"><strong>SELECT YOUR FILE</strong><p>CHOOSE THE GLB MESH FILE FROM YOUR DEVICE.</p></div></div>
+    <div class="step"><div class="step-no">02</div><div class="step-copy"><strong>GENERATE YOUR CODE</strong><p>CREATE AN UPLOAD REQUEST AND RECEIVE A UNIQUE CODE.</p></div></div>
+    <div class="step"><div class="step-no">03</div><div class="step-copy"><strong>KEEP IT SAFE</strong><p>USE YOUR TRACKING CODE WHEN STATUS CHECKING IS ENABLED.</p></div></div>
+  </section>
+
+  <footer class="footer">FUXDELUXE MESH IMPORTER · MADE BY FUXDELUXE</footer>
+</main>
+
+<script>
+const WORKER_URL = "https://fuxdeluxe-mesh-importer.mjvannesaproduction.workers.dev";
+const CREATE_UPLOAD_ENDPOINT = `${WORKER_URL}/api/create-upload`;
+
+const stars = document.getElementById("stars");
+for (let i = 0; i < 65; i++) {
+  const star = document.createElement("span");
+  star.className = "star";
+  star.style.left = `${Math.random() * 100}%`;
+  star.style.animationDuration = `${7 + Math.random() * 13}s`;
+  star.style.animationDelay = `${Math.random() * -18}s`;
+  star.style.opacity = `${0.2 + Math.random() * 0.65}`;
+  star.style.width = star.style.height = `${1 + Math.random() * 2}px`;
+  stars.appendChild(star);
+}
+
+const fileInput = document.getElementById("meshFile");
+const dropzone = document.getElementById("dropzone");
+const createBtn = document.getElementById("createBtn");
+const fileMeta = document.getElementById("fileMeta");
+const fileName = document.getElementById("fileName");
+const fileSize = document.getElementById("fileSize");
+const uploadMessage = document.getElementById("uploadMessage");
+const latestCard = document.getElementById("latestCard");
+const latestCode = document.getElementById("latestCode");
+const latestStatus = document.getElementById("latestStatus");
+let selectedFile = null;
+let currentTrackingCode = "";
+
+function showMessage(element, text, type) {
+  element.textContent = text;
+  element.className = `message show ${type}`;
+}
+function clearMessage(element) {
+  element.textContent = "";
+  element.className = "message";
+}
+function formatBytes(bytes) {
+  if (bytes < 1024) return `${bytes} BYTES`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
+function chooseFile(file) {
+  clearMessage(uploadMessage);
+  if (!file) return;
+  if (!file.name.toLowerCase().endsWith(".glb")) {
+    selectedFile = null;
+    fileInput.value = "";
+    fileMeta.classList.remove("show");
+    createBtn.disabled = true;
+    showMessage(uploadMessage, "INVALID FILE. PLEASE SELECT A .GLB FILE.", "error");
+    return;
+  }
+  selectedFile = file;
+  fileName.textContent = file.name;
+  fileSize.textContent = formatBytes(file.size);
+  fileMeta.classList.add("show");
+  createBtn.disabled = false;
+}
+dropzone.addEventListener("click", () => fileInput.click());
+dropzone.addEventListener("keydown", e => {
+  if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileInput.click(); }
+});
+fileInput.addEventListener("change", () => chooseFile(fileInput.files[0]));
+["dragenter","dragover"].forEach(name => dropzone.addEventListener(name, e => {
+  e.preventDefault(); dropzone.classList.add("dragover");
+}));
+["dragleave","drop"].forEach(name => dropzone.addEventListener(name, e => {
+  e.preventDefault(); dropzone.classList.remove("dragover");
+}));
+dropzone.addEventListener("drop", e => chooseFile(e.dataTransfer.files[0]));
+
+createBtn.addEventListener("click", async () => {
+  if (!selectedFile) return;
+  createBtn.disabled = true;
+  createBtn.innerHTML = '<span class="spinner"></span>CREATING REQUEST...';
+  clearMessage(uploadMessage);
+  try {
+    const response = await fetch(CREATE_UPLOAD_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ filename: selectedFile.name })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || data.success !== true || !data.trackingCode) {
+      throw new Error(data.message || data.error || `REQUEST FAILED (${response.status})`);
+    }
+    currentTrackingCode = String(data.trackingCode);
+    latestCode.textContent = currentTrackingCode;
+    latestStatus.textContent = String(data.status || "WAITING").toUpperCase();
+    latestCard.hidden = false;
+    document.getElementById("trackingInput").value = currentTrackingCode;
+    showMessage(uploadMessage, "TRACKING REQUEST CREATED. YOUR CODE IS READY. NOTE: THE FILE ITSELF HAS NOT BEEN TRANSFERRED YET.", "success");
+  } catch (error) {
+    showMessage(uploadMessage, `COULD NOT CREATE REQUEST: ${error.message}. CHECK THE WORKER API AND ITS CORS SETTINGS.`, "error");
+  } finally {
+    createBtn.disabled = !selectedFile;
+    createBtn.textContent = "GENERATE TRACKING CODE";
+  }
+});
+
+document.getElementById("copyBtn").addEventListener("click", async () => {
+  if (!currentTrackingCode) return;
+  const btn = document.getElementById("copyBtn");
+  try {
+    await navigator.clipboard.writeText(currentTrackingCode);
+    btn.textContent = "COPIED!";
+  } catch {
+    btn.textContent = "COPY NOT AVAILABLE";
+  }
+  setTimeout(() => btn.textContent = "COPY TRACKING CODE", 1800);
+});
+
+document.getElementById("trackBtn").addEventListener("click", () => {
+  const code = document.getElementById("trackingInput").value.trim();
+  const trackMessage = document.getElementById("trackMessage");
+  if (!code) {
+    showMessage(trackMessage, "PLEASE ENTER YOUR TRACKING CODE.", "error");
+    return;
+  }
+  showMessage(trackMessage, "STATUS LOOKUP IS NOT CONNECTED YET. THE CLOUDFLARE WORKER NEEDS A TRACKING-STATUS API ROUTE BEFORE THIS CAN CHECK YOUR CODE.", "info");
+});
+document.getElementById("trackingInput").addEventListener("keydown", e => {
+  if (e.key === "Enter") document.getElementById("trackBtn").click();
+});
+</script>
+</body>
+</html>
